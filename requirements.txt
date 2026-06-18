@@ -1,0 +1,18 @@
+# Redrob Ranker dependencies.
+#
+# Deliberately minimal: the core ranker uses ONLY the Python standard library
+# (json, csv, math, datetime, gzip, argparse) so it runs in any sandbox with
+# zero install friction and zero network access.
+#
+# The packages below are only needed for: (a) running the Streamlit sandbox
+# demo, and (b) the optional offline embeddings pre-compute (disabled by
+# default). The submission itself needs none of them.
+
+# Core: nothing required (stdlib only). Pin Python >=3.9.
+
+# Sandbox demo app
+streamlit>=1.30
+
+# Optional: offline embeddings pre-compute (embed_boost.py). Not used by default.
+# sentence-transformers==2.7.0
+# torch>=2.1
