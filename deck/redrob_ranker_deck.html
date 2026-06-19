@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Redrob Ranker - Approach Deck</title>
+<style>
+  :root{
+    --ink:#0f172a;          /* near-black, primary text */
+    --slate:#334155;        /* secondary text */
+    --muted:#64748b;        /* tertiary */
+    --line:#e2e8f0;         /* hairlines */
+    --bg:#ffffff;           /* slide bg */
+    --tint:#f1f5f9;         /* soft panel */
+    --accent:#1d4ed8;       /* deep blue, single accent */
+    --accent-soft:#dbeafe;  /* accent tint */
+    --good:#15803d;         /* restrained green */
+    --bad:#b91c1c;          /* restrained red */
+    --warn:#b45309;         /* restrained amber */
+  }
+  @page{ size:1280px 720px; margin:0; }
+  html,body{ margin:0; padding:0; background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page{ width:1280px; height:720px; position:relative; page-break-after:always; overflow:hidden;
+    box-sizing:border-box; }
+  .page:last-child{ page-break-after:auto; }
+
+  /* shared chrome */
+  .chrome-top{ position:absolute; top:48px; left:64px; right:64px; display:flex;
+    justify-content:space-between; align-items:baseline; }
+  .kicker{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--accent);
+    font-weight:700; }
+  .pageno{ font-size:11px; color:var(--muted); letter-spacing:1px; }
+  .chrome-bottom{ position:absolute; bottom:40px; left:64px; right:64px;
+    display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .rule{ height:1px; background:var(--line); position:absolute; left:64px; right:64px; }
+
+  h1.title{ font-size:46px; font-weight:800; line-height:1.1; margin:0; letter-spacing:-0.5px; }
+  h2.sec{ font-size:30px; font-weight:700; margin:0; letter-spacing:-0.3px; }
+  .sub{ font-size:16px; color:var(--slate); margin-top:10px; line-height:1.5; max-width:880px; }
+  .lead{ font-size:18px; line-height:1.6; color:var(--slate); }
+
+  /* slide 1 cover */
+  .cover{ background:var(--bg); }
+  .cover .hero{ position:absolute; left:64px; top:230px; right:64px; }
+  .cover .brand{ position:absolute; left:64px; top:64px; font-size:13px; letter-spacing:3px;
+    text-transform:uppercase; color:var(--accent); font-weight:700; }
+  .cover .accentbar{ position:absolute; left:64px; top:200px; width:64px; height:4px; background:var(--accent); }
+  .cover .h1{ font-size:64px; font-weight:800; letter-spacing:-1px; line-height:1.05; margin:0; }
+  .cover .h1 em{ font-style:normal; color:var(--accent); }
+  .cover .deck-sub{ font-size:22px; color:var(--slate); margin-top:18px; max-width:900px; line-height:1.45; }
+  .cover .meta{ position:absolute; left:64px; bottom:64px; font-size:14px; color:var(--muted); }
+  .cover .meta strong{ color:var(--slate); font-weight:600; }
+  .cover .corner{ position:absolute; right:64px; bottom:64px; text-align:right; font-size:12px;
+    color:var(--muted); letter-spacing:1px; }
+
+  /* generic two-col */
+  .twocol{ position:absolute; left:64px; right:64px; top:120px; bottom:96px; display:grid;
+    grid-template-columns:1fr 1fr; gap:48px; }
+  .panel{ background:var(--tint); border-radius:12px; padding:28px 30px; }
+  .panel h3{ font-size:16px; font-weight:700; margin:0 0 10px; color:var(--ink); }
+  .panel p{ font-size:14px; line-height:1.55; color:var(--slate); margin:0 0 10px; }
+
+  /* stat blocks */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .stat{ background:var(--tint); border-radius:10px; padding:22px 20px; }
+  .stat .n{ font-size:34px; font-weight:800; color:var(--accent); line-height:1; }
+  .stat .l{ font-size:12px; color:var(--slate); margin-top:8px; line-height:1.35; }
+
+  ul.clean{ list-style:none; padding:0; margin:0; }
+  ul.clean li{ font-size:15px; line-height:1.55; color:var(--slate); padding:7px 0 7px 22px;
+    position:relative; border-bottom:1px solid var(--line); }
+  ul.clean li:last-child{ border-bottom:none; }
+  ul.clean li:before{ content:""; position:absolute; left:0; top:15px; width:8px; height:8px;
+    background:var(--accent); border-radius:2px; }
+  ul.clean li b{ color:var(--ink); font-weight:600; }
+
+  /* table */
+  table.dt{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.dt th{ text-align:left; font-size:11px; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); padding:10px 12px; border-bottom:2px solid var(--line); }
+  table.dt td{ padding:11px 12px; border-bottom:1px solid var(--line); color:var(--slate); }
+  table.dt td b{ color:var(--ink); font-weight:600; }
+  table.dt tr:last-child td{ border-bottom:none; }
+
+  /* pipeline diagram */
+  .pipe{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:18px; }
+  .step{ background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:16px 14px;
+    position:relative; }
+  .step .num{ font-size:11px; font-weight:700; color:var(--accent); letter-spacing:1px; }
+  .step .st{ font-size:14px; font-weight:700; margin-top:6px; color:var(--ink); line-height:1.25; }
+  .step .sd{ font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.4; }
+  .step:after{ content:""; position:absolute; right:-11px; top:50%; width:8px; height:8px;
+    border-top:2px solid var(--accent); border-right:2px solid var(--accent);
+    transform:translateY(-50%) rotate(45deg); }
+  .step:last-child:after{ display:none; }
+
+  /* formula box */
+  .formula{ background:var(--ink); color:#fff; border-radius:10px; padding:22px 26px; font-size:14px;
+    line-height:1.7; font-family:"SF Mono",Menlo,Consolas,monospace; }
+  .formula .c{ color:#93c5fd; }
+  .formula .m{ color:#fcd34d; }
+
+  /* score bar viz */
+  .bars{ margin-top:10px; }
+  .barrow{ display:grid; grid-template-columns:140px 1fr 48px; align-items:center; gap:12px;
+    padding:6px 0; font-size:12.5px; color:var(--slate); }
+  .barrow .track{ height:10px; background:var(--line); border-radius:5px; overflow:hidden; }
+  .barrow .fill{ height:100%; background:var(--accent); border-radius:5px; }
+  .barrow .v{ text-align:right; font-weight:600; color:var(--ink); }
+
+  .footnote{ font-size:11px; color:var(--muted); font-style:italic; }
+  .tag{ display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:4px;
+    letter-spacing:0.5px; }
+  .tag-good{ background:#dcfce7; color:var(--good); }
+  .tag-bad{ background:#fee2e2; color:var(--bad); }
+  .tag-warn{ background:#fef3c7; color:var(--warn); }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 1 - COVER ============ -->
+<section class="page cover">
+  <div class="brand">India Runs on Data &amp; AI Challenge</div>
+  <div class="accentbar"></div>
+  <div class="hero">
+    <h1 class="h1">Redrob Ranker</h1>
+    <div class="deck-sub">An evidence-based candidate ranking system that reads the profile like a recruiter does &mdash; scoring demonstrated ability, not keyword counts.</div>
+  </div>
+  <div class="meta">
+    <strong>Track:</strong> The Data &amp; AI Challenge &nbsp;&nbsp;|&nbsp;&nbsp;
+    <strong>Deliverable:</strong> Ranker + Demo + Ranked Output &nbsp;&nbsp;|&nbsp;&nbsp;
+    <strong>Method:</strong> Deterministic trust-weighted rubric with trap gates
+  </div>
+  <div class="corner">Approach Deck<br>10 slides</div>
+</section>
+
+<!-- ============ SLIDE 2 - PROBLEM ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">01 &nbsp; The Problem</div>
+    <div class="pageno">02 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">Keyword filters miss the right person.</h2>
+    <p class="sub">Recruiters screen hundreds of profiles. The good candidates get buried because matching systems equate "lists the right words" with "can do the job." The challenge is explicit about the failure modes &mdash; and it seeded all of them into the dataset to test for them.</p>
+
+    <div style="margin-top:26px;">
+      <h3 style="font-size:15px; font-weight:700; margin:0 0 12px; color:var(--ink);">Four adversarial profiles seeded in the 100K pool</h3>
+      <div class="stats">
+        <div class="stat"><div class="n" style="color:var(--bad);">5,528</div><div class="l"><b>Keyword stuffer.</b> Non-technical title, skills list padded with RAG / Pinecone / LangChain.</div></div>
+        <div class="stat"><div class="n" style="color:var(--bad);">6,362</div><div class="l"><b>Behavioral twin.</b> Strong title and skills, but inactive 150+ days and 15% response rate.</div></div>
+        <div class="stat"><div class="n" style="color:var(--bad);">2,091</div><div class="l"><b>Consulting-only.</b> Entire career in IT-services firms &mdash; an explicit role disqualifier.</div></div>
+        <div class="stat"><div class="n" style="color:var(--bad);">84</div><div class="l"><b>Honeypot.</b> Internally inconsistent profiles. &gt;10% in the top-100 disqualifies the submission.</div></div>
+      </div>
+    </div>
+
+    <p class="footnote" style="margin-top:22px;">Detection counts measured by streaming the full pool once. The provided sample_submission.csv ranks an "HR Manager" #1 for a Senior AI Engineer role &mdash; it is itself a keyword-stuffer trap.</p>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>The Problem</span></div>
+</section>
+
+<!-- ============ SLIDE 3 - THESIS ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">02 &nbsp; Approach</div>
+    <div class="pageno">03 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">Rank the evidence, not the words.</h2>
+    <p class="sub">A black-box embedding ranker is exactly what the traps are built to defeat &mdash; it scores keyword-stuffers highly because they contain the right words. We encode the job description's actual intent as an interpretable, trust-weighted rubric, then gate the four trap profiles out.</p>
+
+    <div class="twocol" style="position:relative; top:20px; bottom:auto; height:auto;">
+      <div class="panel">
+        <h3>What a keyword ranker sees</h3>
+        <p>Skill names as boolean presence. An HR Manager who pasted "RAG, Pinecone, LangChain, embeddings" looks identical to an ML engineer who has shipped those systems for four years.</p>
+        <p style="margin-bottom:0;"><span class="tag tag-bad">Vulnerable to all four traps</span></p>
+      </div>
+      <div class="panel" style="background:var(--accent-soft);">
+        <h3>What a recruiter sees (our model)</h3>
+        <p>Each skill weighted by proficiency, months of use, peer endorsements, and verified assessment scores. Career-history text mined for shipped-system evidence. Availability and company type as first-class signals.</p>
+        <p style="margin-bottom:0;"><span class="tag tag-good">Survives every trap</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Approach</span></div>
+</section>
+
+<!-- ============ SLIDE 4 - PIPELINE ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">03 &nbsp; System Design</div>
+    <div class="pageno">04 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">A single streaming pass, five stages.</h2>
+    <p class="sub">The ranker streams the 100,000-candidate pool once. No dataframe is held in memory, no network call is made, no GPU is used. End-to-end runtime on a laptop: 12.5 seconds.</p>
+
+    <div class="pipe">
+      <div class="step"><div class="num">STAGE 1</div><div class="st">JD Model</div><div class="sd">Parse the job description into must-have concepts, nice-to-haves, disqualifiers, the 5&ndash;9yr band, and target locations. Cached as JSON.</div></div>
+      <div class="step"><div class="num">STAGE 2</div><div class="st">Feature Extract</div><div class="sd">Trust-weighted skill score, career-role affinity from shipped-system text, company type, experience fit, domain, location.</div></div>
+      <div class="step"><div class="num">STAGE 3</div><div class="st">Trap Gates</div><div class="sd">Honeypots forced to tier 0; keyword-stuffer, behavioral-twin, and consulting-only penalties applied.</div></div>
+      <div class="step"><div class="num">STAGE 4</div><div class="st">Composite Score</div><div class="sd">Weighted rubric multiplied by an availability modifier and the trap multiplier.</div></div>
+      <div class="step"><div class="num">STAGE 5</div><div class="st">Reasoning</div><div class="sd">An honest, specific, two-sentence justification per candidate, grounded only in fields that exist in the record.</div></div>
+    </div>
+
+    <div style="margin-top:34px;">
+      <h3 style="font-size:15px; font-weight:700; margin:0 0 10px;">Two independent signals carry 60% of the score weight</h3>
+      <p class="lead" style="font-size:14px;">Skill match (30%) and career-role affinity (30%) are deliberately decoupled. Skill match is defeated by keyword-stuffers unless trust-weighted; career-role affinity is read from career-history descriptions, which the stuffer cannot fabricate. Together they survive every trap.</p>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>System Design</span></div>
+</section>
+
+<!-- ============ SLIDE 5 - SCORING FORMULA ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">04 &nbsp; Scoring Model</div>
+    <div class="pageno">05 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">A defensible composite, not a black box.</h2>
+    <p class="sub">Every term maps to a passage in the job description, so the model is fully auditable in a recruiter interview. Components are normalized to [0,1] and the availability modifier is a geometric mean &mdash; no single factor can zero a score, but one catastrophic dimension meaningfully lowers it.</p>
+
+    <div class="formula" style="margin-top:18px;">
+raw &nbsp;=&nbsp; <span class="c">0.30</span>&middot;skill_match &nbsp;+&nbsp; <span class="c">0.30</span>&middot;career_role &nbsp;+&nbsp; <span class="c">0.12</span>&middot;company_type &nbsp;+&nbsp; <span class="c">0.08</span>&middot;experience_fit<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+&nbsp; <span class="c">0.08</span>&middot;domain &nbsp;+&nbsp; <span class="c">0.07</span>&middot;location &nbsp;+&nbsp; <span class="c">0.05</span>&middot;signals_presence<br><br>
+<span style="color:#fff;">score</span> &nbsp;=&nbsp; raw &nbsp;&times;&nbsp; <span class="m">availability_modifier</span> &nbsp;&times;&nbsp; <span class="m">(1 &minus; disqualifier_penalty)</span><br>
+<span style="color:#fff;">honeypots</span> &rarr; 0.0&nbsp;&nbsp;<span style="color:#64748b;">(forced tier 0)</span>
+    </div>
+
+    <div class="twocol" style="position:relative; top:18px; bottom:auto; height:auto;">
+      <div>
+        <h3 style="font-size:14px; font-weight:700; margin:0 0 8px;">Skill match is trust-weighted</h3>
+        <p style="font-size:13px; line-height:1.5; color:var(--slate); margin:0;">For each of the 133 controlled-vocabulary skills: concept relevance &times; proficiency &times; (months used, capped at 48) &times; log(endorsements) &times; assessment factor. An HR Manager's "RAG (beginner, 0 months, 0 endorsements)" contributes essentially zero.</p>
+      </div>
+      <div>
+        <h3 style="font-size:14px; font-weight:700; margin:0 0 8px;">Availability is multiplicative</h3>
+        <p style="font-size:13px; line-height:1.5; color:var(--slate); margin:0;">Geometric mean of recency, recruiter response rate, notice period, activity, and verification &mdash; calibrated to pool percentiles (response p50 = 0.44, notice p50 = 90 days). A perfect-on-paper but dead candidate scores roughly 30% of an equally-skilled active one.</p>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Scoring Model</span></div>
+</section>
+
+<!-- ============ SLIDE 6 - TRAP DETECTION ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">05 &nbsp; Trap Detection</div>
+    <div class="pageno">06 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">Every seeded trap has a deterministic counter-rule.</h2>
+
+    <table class="dt" style="margin-top:18px;">
+      <thead><tr><th style="width:18%;">Trap type</th><th style="width:42%;">Detection rule</th><th style="width:22%;">Signal it keys on</th><th style="width:18%;">Action</th></tr></thead>
+      <tbody>
+        <tr><td><b>Honeypot</b></td><td>3+ expert skills at zero months; career duration exceeds stated experience by 24+ months; or 9+ claimed expert skills.</td><td>Internal consistency of the profile.</td><td><span class="tag tag-bad">Force score 0</span></td></tr>
+        <tr><td><b>Keyword stuffer</b></td><td>Non-technical title with 5+ AI keywords but a low trust-weighted skill score.</td><td>Title vs. demonstrated skill depth.</td><td><span class="tag tag-warn">0.05&times; penalty</span></td></tr>
+        <tr><td><b>Behavioral twin</b></td><td>Strong title but inactive 150+ days with under 20% recruiter response (or 120+ days at under 15%).</td><td>Recency and responsiveness.</td><td><span class="tag tag-warn">Availability collapse</span></td></tr>
+        <tr><td><b>Consulting-only</b></td><td>Entire career history in IT-services firms (TCS, Infosys, Wipro, Accenture, ...).</td><td>Career company sequence.</td><td><span class="tag tag-warn">0.15&times; penalty</span></td></tr>
+        <tr><td><b>CV / speech only</b></td><td>Computer-vision or speech domain with no NLP / IR exposure.</td><td>Domain text and skills.</td><td><span class="tag tag-warn">0.5&times; penalty</span></td></tr>
+      </tbody>
+    </table>
+
+    <p class="footnote" style="margin-top:24px;">Thresholds were calibrated by streaming the full pool: only 64 candidates claim 8+ expert skills, and the "expert with zero months and under 3 endorsements" pattern is rare and sharp &mdash; a clean discriminator. Unit tests construct synthetic profiles of each trap type and assert the detector fires.</p>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Trap Detection</span></div>
+</section>
+
+<!-- ============ SLIDE 7 - RESULTS COMPOSITION ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">06 &nbsp; Results</div>
+    <div class="pageno">07 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">A trap-free top-100, on-target for the role.</h2>
+    <p class="sub">Verified by recomputing every detector over the final shortlist. Zero honeypots, zero keyword-stuffers, zero consulting-only, zero behavioral twins leaked into the top-100.</p>
+
+    <div class="stats" style="margin-top:18px;">
+      <div class="stat"><div class="n">100</div><div class="l">candidates hold a directly relevant AI / IR title</div></div>
+      <div class="stat"><div class="n">100</div><div class="l">at a product or AI-native company (35 AI startups)</div></div>
+      <div class="stat"><div class="n">80</div><div class="l">inside the role's ideal 5&ndash;9 year experience band</div></div>
+      <div class="stat"><div class="n">95</div><div class="l">based in India; 41 in the preferred metro hubs</div></div>
+    </div>
+
+    <div class="twocol" style="position:relative; top:24px; bottom:auto; height:auto;">
+      <div>
+        <h3 style="font-size:14px; font-weight:700; margin:0 0 8px;">Title mix in the shortlist</h3>
+        <div class="bars">
+          <div class="barrow"><span>Recommendation Sys Eng</span><div class="track"><div class="fill" style="width:64%"></div></div><span class="v">16</span></div>
+          <div class="barrow"><span>AI Engineer</span><div class="track"><div class="fill" style="width:60%"></div></div><span class="v">15</span></div>
+          <div class="barrow"><span>Applied ML Engineer</span><div class="track"><div class="fill" style="width:48%"></div></div><span class="v">12</span></div>
+          <div class="barrow"><span>ML Engineer</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="v">11</span></div>
+          <div class="barrow"><span>ML / NLP / Search</span><div class="track"><div class="fill" style="width:92%"></div></div><span class="v">23</span></div>
+          <div class="barrow"><span>Senior Data Scientist</span><div class="track"><div class="fill" style="width:28%"></div></div><span class="v">7</span></div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:14px; font-weight:700; margin:0 0 8px;">Score range across the shortlist</h3>
+        <p style="font-size:13px; line-height:1.55; color:var(--slate); margin:0 0 14px;">Rank 1 scores 0.678; rank 100 scores 0.534. The 0.14-point spread is meaningful &mdash; every candidate is a genuine fit, and the ordering discriminates between strong and stronger on real evidence.</p>
+        <p style="font-size:13px; line-height:1.55; color:var(--slate); margin:0;">The bottom of the list is ranked lower for honest, specific reasons: a thinner core retrieval skill set, a non-preferred location, or the junior end of the experience band &mdash; each stated in the candidate's reasoning cell.</p>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Results</span></div>
+</section>
+
+<!-- ============ SLIDE 8 - REASONING QUALITY ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">07 &nbsp; Reasoning</div>
+    <div class="pageno">08 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">Every recommendation is explained &mdash; honestly.</h2>
+    <p class="sub">Each row ships with a two-sentence justification built only from fields present in the record. No claim is invented. Tone tracks rank: top candidates are described by their strengths; lower ranks lead with the concrete reason they rank lower.</p>
+
+    <table class="dt" style="margin-top:18px;">
+      <thead><tr><th style="width:8%;">Rank</th><th style="width:16%;">Candidate</th><th style="width:76%;">Reasoning (verbatim from submission.csv)</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td><b>CAND_0064326</b></td><td>7.6 yrs as Search Engineer at Sarvam AI; strong on weaviate (expert, 4y) and python (expert, 5y); career history shows repeated shipped ranking/retrieval work at product companies.</td></tr>
+        <tr><td><b>3</b></td><td><b>CAND_0030031</b></td><td>5.7 yrs as AI Engineer at Microsoft; strong on vector search (expert, 6y) and bm25 (advanced, 4y); career history shows repeated shipped ranking/retrieval work at product companies.</td></tr>
+        <tr><td><b>89</b></td><td><b>CAND_0029104</b></td><td>based in Chennai (outside preferred hubs): 6.4 yrs as Recommendation Systems Engineer at CRED; strong on faiss (expert, 3y) and qdrant (expert, 4y).</td></tr>
+        <tr><td><b>94</b></td><td><b>CAND_0057563</b></td><td>thin core retrieval/ranking skill coverage; based in Indore (outside preferred hubs): 6.8 yrs as NLP Engineer at Locobuzz; strong on elasticsearch (expert, 5y) and prompt engineering (expert, 4y).</td></tr>
+      </tbody>
+    </table>
+
+    <p class="footnote" style="margin-top:22px;">All 100 reasoning strings are distinct. A Stage-4-style audit cross-checks every named skill, title, company, and years-of-experience figure against the underlying record &mdash; zero mismatches.</p>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Reasoning</span></div>
+</section>
+
+<!-- ============ SLIDE 9 - ENGINEERING ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">08 &nbsp; Engineering</div>
+    <div class="pageno">09 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">Reproducible in any sandbox, in 13 seconds.</h2>
+    <p class="sub">The reproduce command is a single line. It streams the pool once, runs on CPU, makes zero network calls, and self-validates against the official validator before writing the file.</p>
+
+    <div class="stats" style="margin-top:18px;">
+      <div class="stat"><div class="n">12.5s</div><div class="l">wall-clock on 100K candidates (budget: 300s)</div></div>
+      <div class="stat"><div class="n">~80MB</div><div class="l">peak memory, streaming one record at a time</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">network calls; pure Python stdlib for the core</div></div>
+      <div class="stat"><div class="n">15</div><div class="l">unit tests (validation, traps, taxonomy coverage)</div></div>
+    </div>
+
+    <div class="twocol" style="position:relative; top:24px; bottom:auto; height:auto;">
+      <div class="panel">
+        <h3>Reproduce command</h3>
+        <p style="font-family:'SF Mono',Menlo,Consolas,monospace; font-size:12.5px; background:#fff; padding:12px; border-radius:6px; border:1px solid var(--line); margin:0;">pip install -r requirements.txt<br>python rank.py \<br>&nbsp;&nbsp;--candidates ./candidates.jsonl \<br>&nbsp;&nbsp;--out ./submission.csv</p>
+      </div>
+      <div class="panel">
+        <h3>What makes it deterministic</h3>
+        <ul class="clean" style="font-size:13px;">
+          <li>The cached JD model is committed; ranking never re-derives it.</li>
+          <li>Scores written at fixed precision; ties broken by ascending candidate_id.</li>
+          <li>Self-validation mirrors the official validator and aborts on any violation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker</span><span>Engineering</span></div>
+</section>
+
+<!-- ============ SLIDE 10 - CLOSING ============ -->
+<section class="page">
+  <div class="chrome-top">
+    <div class="kicker">09 &nbsp; Why This Wins</div>
+    <div class="pageno">10 / 10</div>
+  </div>
+  <div class="rule" style="top:96px;"></div>
+  <div style="position:absolute; left:64px; top:128px; right:64px;">
+    <h2 class="sec">An interpretable system that ranks like a recruiter.</h2>
+    <p class="sub">The traps are the test. A trust-weighted, evidence-grounded rubric with explicit trap gates beats keyword and embedding rankers precisely because those traps were designed to defeat them &mdash; and every component of the score is defensible in a recruiter interview.</p>
+
+    <div style="margin-top:26px;">
+      <ul class="clean">
+        <li><b>Outcome quality.</b> A top-100 of genuine Search, NLP, and ML engineers at product companies, with zero leaked traps and a meaningful score spread.</li>
+        <li><b>Interpretability.</b> Every score term maps to a job-description passage; every row carries an honest, evidence-grounded justification.</li>
+        <li><b>Reproducibility.</b> One streaming pass, 12.5 seconds, CPU-only, no network, self-validating, byte-identical across runs.</li>
+        <li><b>Robustness.</b> Four independent trap detectors, each backed by a unit test on a synthetic adversarial profile.</li>
+      </ul>
+    </div>
+
+    <div style="margin-top:38px; display:flex; gap:20px;">
+      <div class="panel" style="flex:1;">
+        <h3>Deliverables</h3>
+        <p style="margin:0; font-size:13px;">GitHub repository &middot; approach deck (this PDF) &middot; ranked output CSV &middot; live Streamlit demo on a 100-candidate sample.</p>
+      </div>
+      <div class="panel" style="flex:1; background:var(--accent-soft);">
+        <h3>The one-line pitch</h3>
+        <p style="margin:0; font-size:13px;">If a recruiter can articulate why a candidate fits, the ranker can too &mdash; and it does, for every row.</p>
+      </div>
+    </div>
+  </div>
+  <div class="chrome-bottom"><span>Redrob Ranker &mdash; Thank you</span><span>India Runs on Data &amp; AI Challenge</span></div>
+</section>
+
+</body>
+</html>
